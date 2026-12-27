@@ -7,7 +7,16 @@ using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddDataProtection().SetApplicationName("Venuora.OwnerPortal.v1");
+var protection = builder.Services.AddDataProtection().SetApplicationName("Venuora.OwnerPortal.v1");
+// MonsterASP hosts the app in wwwroot and provides a private sibling directory.
+if (builder.Environment.IsProduction() &&
+    string.Equals(new DirectoryInfo(builder.Environment.ContentRootPath).Name, "wwwroot", StringComparison.OrdinalIgnoreCase))
+{
+    var storage = Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, "..", "private", "Venuora"));
+    builder.Configuration["Venuora:OwnerDirectory"] = Path.Combine(storage, "owners");
+    var keys = Directory.CreateDirectory(Path.Combine(storage, "keys"));
+    protection.PersistKeysToFileSystem(keys);
+}
 builder.Services.AddControllersWithViews(options => options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
 builder.Services.AddSingleton<IDbConnectionFactory, DbConnectionFactory>();
 builder.Services.AddScoped<PortalService>();

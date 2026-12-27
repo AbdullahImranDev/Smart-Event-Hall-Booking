@@ -15,7 +15,8 @@ public sealed class OwnerRegistry
     {
         var sql = new SqlConnectionStringBuilder(config.GetConnectionString("DefaultConnection") ?? "");
         var db = sql.DataSource.ToLowerInvariant() + "|" + sql.InitialCatalog.ToLowerInvariant();
-        var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Venuora");
+        var folder = config["Venuora:OwnerDirectory"]
+            ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Venuora");
         Directory.CreateDirectory(folder);
         var tag = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(db)));
         file = Path.Combine(folder, tag + ".owners");
