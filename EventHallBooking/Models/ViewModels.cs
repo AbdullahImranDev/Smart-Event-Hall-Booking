@@ -1,0 +1,10 @@
+namespace EventHallBooking.Models;
+public record BookingSummary(int Id, string Customer, string Hall, string City, string Menu, string Event, DateTime Date, string Slot, int Guests, decimal Rent, decimal MenuTotal, decimal ExtrasTotal, decimal Total, decimal Percent, decimal Advance, decimal Balance, decimal Paid, decimal Outstanding, string Status, string Remarks, int SourceHall = 0);
+public record Payment(int Id, decimal Amount, string Type, DateTime Date, string Notes);
+public record BookingExtraRecord(string Name, int Quantity, decimal UnitPrice);
+public record BookingDetails(BookingSummary Booking, List<Payment> Payments, List<BookingExtraRecord> Extras);
+public record HallDetails(Hall Hall, List<Menu> Menus, List<ExtraService> Extras);
+public record AdminData(List<Hall> Halls, List<Menu> Menus, List<ExtraService> Extras, List<BookingSummary> Bookings, List<CustomerInfo> Customers);
+public record CustomerInfo(int Id, string Name, string Email, string Phone);
+public record HallSearch(List<Hall> Halls, string Location, int Guests, decimal? Budget, DateTime? Date, string Slot);
+public record MonthlyStats(DateTime Month, int Requests, decimal Received);
