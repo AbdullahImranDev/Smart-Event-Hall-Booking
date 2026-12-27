@@ -1,0 +1,15 @@
+@model List<OwnerEntry>
+@{var names=(Dictionary<int,string>)ViewData["HallNames"]!; ViewData["Title"]="Owner approvals";}
+<div class="container section"><a class="text-link" asp-action="Index">← Admin dashboard</a>
+<h1>Hall owners</h1>
+<p>Approval allows publication. Suspension blocks dashboard actions. Manage visibility separately in <a class="text-link" asp-action="Index" asp-route-section="halls">Halls</a>.</p>
+@if(Model.Count==0){<p>No applications yet.</p>}
+@foreach(var o in Model.OrderByDescending(x=>x.State=="Pending")){
+<section class="panel spaced"><div class="section-head"><div><h3>@o.Name</h3><p>@o.Email · @o.State</p></div></div>
+<p>Halls: @(o.Halls.Any()?string.Join(", ",o.Halls.Select(id=>names.GetValueOrDefault(id,"Unavailable"))):"None")</p>
+<form asp-action="Access" method="post" class="actions"><input type="hidden" name="id" value="@o.CustomerId"/>
+@if(o.State!="Approved"){<button class="btn btn-gold" name="state" value="Approved">Approve</button>}
+@if(o.State=="Pending"){<button class="btn btn-danger" name="state" value="Rejected">Reject</button>}
+@if(o.State=="Approved"){<button class="btn btn-danger" name="state" value="Suspended">Suspend access</button>}
+</form></section>}
+</div>

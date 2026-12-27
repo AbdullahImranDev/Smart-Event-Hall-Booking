@@ -1,0 +1,9 @@
+@model BookingDetails
+@{ViewData["Title"]="Review booking";var b=Model.Booking;}
+<div class="container section"><a class="text-link" asp-action="Index" asp-route-section="bookings">← Booking management</a><h1>Reservation #@b.Id</h1><partial name="_BookingDetails" model="Model" />
+<div class="mini-grid spaced">
+@if(b.Status=="Pending"){
+<section class="panel"><h2>Review request</h2><form method="post" asp-action="Review" asp-route-id="@b.Id" class="stack"><label>Advance percentage<input name="percent" type="number" min="0" max="100" step=".01" value="@b.Percent" required /></label><label>Remarks<textarea name="remarks" maxlength="500"></textarea></label><div class="actions"><button class="btn btn-gold" name="status" value="Approved">Approve</button><button class="btn btn-danger" name="status" value="Rejected">Reject</button></div></form></section>}
+@if(b.Status=="Approved"&&b.Outstanding>0){
+<section class="panel"><h2>Record payment</h2><form method="post" asp-action="Pay" asp-route-id="@b.Id" class="stack"><label>Amount in PKR<input name="amount" type="number" min=".01" max="@b.Outstanding.ToString(System.Globalization.CultureInfo.InvariantCulture)" step=".01" required /></label><label>Payment label<select name="type"><option>Advance</option><option>Partial</option><option>Final</option></select></label><label>Notes<textarea name="notes" maxlength="250"></textarea></label><button class="btn btn-gold">Record manual payment</button></form></section>}
+</div></div>

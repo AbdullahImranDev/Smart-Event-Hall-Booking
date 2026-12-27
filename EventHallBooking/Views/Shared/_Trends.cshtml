@@ -1,0 +1,10 @@
+@model List<MonthlyStats>
+@{ decimal peak=Math.Max(1m,Model.Max(x=>x.Received)); int most=Math.Max(1,Model.Max(x=>x.Requests)); }
+<section class="panel spaced"><h2>Last six months</h2>
+<p>Requests by submission date and payments by collection date.</p>
+<div class="table-wrap"><table><thead><tr><th>Month</th><th>Requests</th><th>Collected (PKR)</th></tr></thead>
+<tbody>@foreach(var m in Model){
+<tr><td>@m.Month.ToString("MMM yyyy")</td>
+<td>@m.Requests<progress value="@m.Requests" max="@most"></progress></td>
+<td>@m.Received.ToString("N2")<progress value="@((int)(1000*m.Received/peak))" max="1000"></progress></td></tr>
+}</tbody></table></div></section>
