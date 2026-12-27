@@ -1,0 +1,36 @@
+@model OtpVerificationPage
+@{ ViewData["Title"] = "Verify your email"; }
+<section class="auth-shell">
+    <div class="auth-visual">
+        <span class="eyebrow">VENUORA</span>
+        <h1>One last<br /><em>step.</em></h1>
+    </div>
+    <div class="auth-content">
+        <div class="auth-form">
+            <div class="eyebrow muted">SECURE VERIFICATION</div>
+            <h1>Check your inbox</h1>
+            @if (!string.IsNullOrWhiteSpace(Model.Email))
+            {
+                <p>Enter the six-digit verification code sent to <strong>@Model.Email</strong>. It expires in 5 minutes.</p>
+            }
+            else { <p>Your verification session is no longer available.</p> }
+            @if (!string.IsNullOrWhiteSpace(Model.Error))
+            {
+                <div class="negative notice" role="alert">@Model.Error</div>
+            }
+            @if (!string.IsNullOrWhiteSpace(Model.Email))
+            {
+                <form asp-action="Verify" method="post" class="stack">
+                    <input type="hidden" name="token" value="@Model.Token" />
+                    <label>Verification code
+                        <input class="otp-input" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" minlength="6" autocomplete="one-time-code" placeholder="000000" required />
+                    </label>
+                    <button class="btn btn-gold full" type="submit">Verify email →</button>
+                </form>
+            }
+            <p>Didn't receive a code? Check spam or wait one minute and
+                <a class="text-link" asp-controller="Account" asp-action="@(Model.Purpose == "signup" ? "Register" : "Login")">start again</a>.
+            </p>
+        </div>
+    </div>
+</section>

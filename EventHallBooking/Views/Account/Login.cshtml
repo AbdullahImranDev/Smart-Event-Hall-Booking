@@ -1,0 +1,12 @@
+@{ViewData["Title"]="Sign in"; bool admin=Context.Request.Query["admin"]=="true";}
+<section class="auth-shell"><div class="auth-visual"><span class="eyebrow">VENUORA</span><h1>Your next<br />beautiful moment<br /><em>starts here.</em></h1></div>
+<div class="auth-content"><div class="auth-form"><div class="eyebrow muted">WELCOME BACK</div><h1>Sign in</h1><p>Customers verify their email after entering their password. Admin verification goes to the configured administrator inbox.</p>
+@if(ViewBag.Error is string error){<div class="negative notice">@error</div>}
+<form asp-action="Login" method="post" class="stack">
+    <input type="hidden" name="returnUrl" value="@Context.Request.Query["ReturnUrl"]" />
+    <label>Email / admin username<input name="login" required autocomplete="username" /></label>
+    <label>Password<input name="password" type="password" required autocomplete="current-password" /></label>
+    <label class="check"><input type="checkbox" name="admin" value="true" checked="@admin" /> Sign in as administrator</label>
+    <button class="btn btn-gold full">Sign in →</button>
+</form><p><a class="text-link" asp-action="ForgotPassword">Forgot password?</a></p><p><a class="text-link" asp-controller="Owner" asp-action="Login">Hall owner sign in</a></p><p>New here? <a class="text-link" asp-action="Register">Create an account</a></p>
+</div></div></section>
