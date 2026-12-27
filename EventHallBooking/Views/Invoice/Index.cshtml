@@ -1,0 +1,24 @@
+@model BookingDetails
+@{var b=Model.Booking;ViewData["Title"]=$"Invoice VN-{b.Id:D6}";}
+<div class="container section bill">
+<div class="section-head no-print"><a class="text-link" asp-controller="@(User.IsInRole("Admin")?"Admin":"Bookings")" asp-action="Details" asp-route-id="@b.Id">← Reservation</a>
+<button class="btn btn-gold" id="download">Download PDF</button><button class="btn btn-outline-dark" onclick="window.print()">Print</button></div>
+<article class="panel" id="invoice" data-number="@b.Id.ToString("D6")">
+<div class="eyebrow muted">VENUORA · EVENT HALL BOOKING</div>
+<h1>Invoice VN-@b.Id.ToString("D6")</h1>
+<p>@b.Customer · @b.Event · @b.Guests guests</p>
+<p>@b.Hall, @b.City · @b.Date.ToString("dd MMM yyyy") · @b.Slot</p>
+<table><thead><tr><th>Item</th><th>Amount (PKR)</th></tr></thead><tbody>
+<tr><td>Hall rent</td><td>@b.Rent.ToString("N2")</td></tr>
+<tr><td>@b.Menu · @b.Guests guests</td><td>@b.MenuTotal.ToString("N2")</td></tr>
+@foreach(var e in Model.Extras){<tr><td>@e.Name · @e.Quantity × @e.UnitPrice.ToString("N2")</td><td>@((e.Quantity*e.UnitPrice).ToString("N2"))</td></tr>}
+<tr><th>Total</th><th>@b.Total.ToString("N2")</th></tr>
+<tr><td>Required advance (@b.Percent.ToString("0.##")%)</td><td>@b.Advance.ToString("N2")</td></tr>
+<tr><td>Balance after required advance</td><td>@b.Balance.ToString("N2")</td></tr>
+@foreach(var p in Model.Payments){<tr><td>Payment · @p.Date.ToString("dd MMM yyyy") · @p.Type</td><td>@p.Amount.ToString("N2")</td></tr>}
+<tr><td>Paid to date</td><td>@b.Paid.ToString("N2")</td></tr>
+<tr><th>Outstanding</th><th>@b.Outstanding.ToString("N2")</th></tr>
+</tbody></table>
+<p>University demonstration · Manual payment records · @DateTime.Today.ToString("dd MMM yyyy")</p>
+</article></div>
+@section Scripts {<script src="~/js/invoice.js" asp-append-version="true"></script>}
