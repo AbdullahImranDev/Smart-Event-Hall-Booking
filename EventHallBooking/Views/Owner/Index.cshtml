@@ -1,0 +1,42 @@
+@model OwnerBoard
+@{ViewData["Title"]="Owner dashboard";}
+<section class="page-banner"><div class="container"><div class="eyebrow">OWNER DASHBOARD</div><h1>@Model.Account.Name</h1><p>@Model.Account.Email</p></div></section>
+<div class="container section">
+<div class="stats-grid">
+<div class="stat"><small>Published halls</small><strong>@Model.Halls.Count(h=>h.Active)</strong></div>
+<div class="stat"><small>Pending requests</small><strong>@Model.Bookings.Count(b=>b.Status=="Pending")</strong></div>
+<div class="stat"><small>Confirmed</small><strong>@Model.Bookings.Count(b=>b.Status=="Approved")</strong></div>
+<div class="stat"><small>Collected</small><strong>Rs. @Model.Bookings.Sum(b=>b.Paid).ToString("N2")</strong></div></div>
+<details class="panel" open="@(Model.Halls.Count==0)"><summary>Add a hall</summary>
+<form class="form-grid" method="post" asp-action="Add" enctype="multipart/form-data">
+<label>Hall name<input required name="name" maxlength="120"/></label>
+<label>City<input required name="city" maxlength="60"/></label>
+<label>Address<input required name="address" maxlength="250"/></label>
+<label>Guest capacity<input type="number" required min="1" name="capacity"/></label>
+<label>Hall rent (PKR)<input type="number" required min="0" step=".01" name="rent"/></label>
+<label>Hall photo · JPEG or PNG, up to 3 MB<input type="file" accept="image/jpeg,image/png" name="image"/></label>
+<label>First menu name<input name="menu" required maxlength="100" placeholder="Classic dinner"/></label>
+<label>Menu price per guest (PKR)<input type="number" required min=".01" step=".01" name="rate"/></label>
+<label>Description<textarea name="description" maxlength="1000"></textarea></label>
+<button class="btn btn-gold">Publish hall</button></form></details>
+<h2 class="spaced">My halls</h2>
+@if(!Model.Halls.Any()){<p>Publish your first hall to receive requests.</p>}
+@foreach(var h in Model.Halls){
+<div class="panel section-head"><div><h3>@h.Name</h3><p>@h.City · @h.Capacity guests · Rs. @h.Price.ToString("N2")</p></div>
+@if(h.Active){<a asp-controller="Halls" asp-action="Details" asp-route-id="@h.Id" class="text-link">View listing</a>
+<form method="post" asp-action="Remove" data-confirm="Hide this hall from search? Existing bookings will remain."><input type="hidden" name="hall" value="@h.Id"/><button class="btn btn-danger">Remove listing</button></form>}else{<span>Hidden · contact admin to restore</span>}</div>}
+<h2 class="spaced">Booking requests</h2>
+@if(!Model.Bookings.Any()){<p>No reservations yet.</p>}
+@foreach(var b in Model.Bookings){
+<article class="panel spaced">
+<div class="section-head"><h3>@b.Hall · VN-@b.Id.ToString("D6")</h3><span class="status @b.Status.ToLowerInvariant()">@b.Status</span></div>
+<p>@b.Date.ToString("dd MMM yyyy") · @b.Slot · @b.Customer · @b.Event · @b.Guests guests</p>
+<p>@b.Menu · Extras Rs. @b.ExtrasTotal.ToString("N2") · Total Rs. @b.Total.ToString("N2") · Paid Rs. @b.Paid.ToString("N2")</p>
+@if(b.Status=="Pending"){
+<form asp-action="Review" method="post" class="stack">
+<input type="hidden" name="booking" value="@b.Id"/><input type="hidden" name="hall" value="@b.SourceHall"/>
+<label>Message to customer<input name="remarks" maxlength="500"/></label>
+<div class="actions"><button class="btn btn-gold" name="status" value="Approved">Confirm booking</button><button class="btn btn-danger" name="status" value="Rejected">Reject</button></div></form>
+}else{<p>@b.Remarks</p>}
+</article>}
+</div>

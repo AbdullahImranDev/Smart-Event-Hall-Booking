@@ -1,0 +1,13 @@
+@{ViewData["Title"]="Owner sign in";}
+<section class="auth-shell"><div class="auth-visual"><div class="eyebrow">VENUE PARTNERS</div><h1>Your halls.<br/><em>Your calendar.</em></h1></div>
+<div class="auth-content"><div class="auth-form">
+<div class="eyebrow muted">OWNER PORTAL</div><h1>Owner sign in</h1>
+<p>Use your Venuora email and password. Existing customers can sign in here to request owner access after email verification.</p>
+@if(ViewBag.Error is string error){<div class="negative notice">@error</div>}
+<form asp-controller="Account" asp-action="Login" method="post" class="stack">
+<input type="hidden" name="owner" value="true"/>
+<label>Email address<input name="login" type="email" autocomplete="username" required/></label>
+<label>Website password<input name="password" type="password" autocomplete="current-password" required/></label>
+<button class="btn btn-gold">Send sign-in code →</button></form>
+<p><a class="text-link" asp-controller="Owner" asp-action="Register">Register as a hall owner</a></p>
+<a asp-controller="Account" asp-action="ForgotPassword">Forgot password?</a></div></div></section>

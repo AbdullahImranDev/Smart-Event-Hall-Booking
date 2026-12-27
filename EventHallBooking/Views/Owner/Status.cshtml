@@ -1,0 +1,6 @@
+@model OwnerEntry
+@{ViewData["Title"]="Owner access";}
+<section class="container section"><div class="panel"><div class="eyebrow muted">OWNER APPLICATION</div>
+<h1>@Model.State</h1><p>@Model.Name · @Model.Email</p>
+@if(Model.State=="Pending"){<p>Your email is verified. Once the administrator approves your application you can publish a hall.</p><a class="btn btn-gold" asp-action="Index">Check approval</a>}
+else{<p>Owner access is unavailable. Contact the administrator for a review.</p>}</div></section>

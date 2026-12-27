@@ -1,0 +1,13 @@
+@{ViewData["Title"]="Register as an owner";}
+<section class="auth-shell"><div class="auth-visual"><div class="eyebrow">VENUORA</div><h1>Make your<br />celebration<br /><em>unforgettable.</em></h1></div>
+<div class="auth-content"><div class="auth-form"><div class="eyebrow muted">STEP 1 OF 2</div><h1>Register as an owner</h1><p>Verify your email, then wait for admin approval before publishing halls.</p>
+@if(ViewBag.Error is string error){<div class="negative notice">@error</div>}
+<form asp-controller="Account" asp-action="Register" method="post" class="stack">
+    <input type="hidden" name="owner" value="true"/>
+    <label>Full name<input name="name" placeholder="Your full name" required maxlength="100" autocomplete="name" /></label>
+    <label>Email address<input name="email" placeholder="you@example.com" type="email" required maxlength="150" autocomplete="email" /></label>
+    <label>Phone<input name="phone" placeholder="03XX XXXXXXX" type="tel" required minlength="10" maxlength="20" autocomplete="tel" /></label>
+    <label>Password<input name="password" placeholder="At least 8 characters" type="password" required minlength="8" maxlength="128" autocomplete="new-password" /></label>
+    <button class="btn btn-gold full">Send verification code →</button>
+</form><p>Already registered? <a class="text-link" asp-controller="Owner" asp-action="Login">Sign in</a></p>
+</div></div></section>
