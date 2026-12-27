@@ -1,0 +1,42 @@
+VENUORA | CSC-103 OOP | Windows local demonstration
+
+Same laptop
+1. Stop the old server with Ctrl+C. Extract all files into a separate folder.
+2. If you previously uploaded hall photos, copy your old EventHallBooking/wwwroot/uploads folder into the same location here.
+3. Double-click START.cmd. Open http://localhost:5195/Halls if needed. Keep the console open.
+The .NET 10 project uses the same UserSecretsId for SQL Server and Gmail. No personal credentials are bundled. The seed SQL contains public demo credentials. Normal startup does not seed, migrate or reset your database.
+Optional SETUP-50.cmd adds demo data up to 50 active venues and starts the site. Skip this on an existing 50-hall installation.
+
+Owner portal and administrator
+Use separate browser profiles for owner, admin and customer so sign-ins do not replace each other.
+1. Hall owners > Register as a hall owner. Enter an email you control and a Venuora password, then verify the code. Existing customers use Owner sign in directly with their existing credentials. First verified owner sign-in requests approval.
+2. Admin access (footer) > username admin and your existing password. With unchanged seed data the local demo password is Admin@123. Only admin can use this route, not manager. Admin sign-in now ALSO requires a code sent to your configured Smtp:From Gmail by default. Use a private mailbox. To override, run from this folder:
+dotnet user-secrets set "Venuora:AdminEmail" "YOUR-PRIVATE-EMAIL" --project EventHallBooking
+Never enable OTP demo mode on a shared server. Keep access to your Windows account, settings and server private.
+3. Admin dashboard > Owners > Approve. The owner can now sign in or refresh the pending screen, add a hall with a required first menu and publish. Admin can add more menus/services and edit or hide any hall.
+4. A customer searches by city, capacity, rent and available slot. Book the new hall. The owner sees only requests for their assigned halls. Confirm or reject. Payments remain with the admin. A customer sees the decision and approved invoice under My bookings.
+5. Remove listing hides it from search while keeping reservation history. Admin can restore the hall. Suspending an owner disables owner actions. Hide their public listings separately if needed. Existing sample halls remain admin-managed.
+
+Storage and limits
+The original 8 SQL tables, columns, keys and ERD have not changed. CUSTOMER stores verified login details. Each approved owner gets an ADMIN reviewer row with an unusable password for the existing booking review foreign key. That row cannot sign in. Ownership is an application-level link, not a SQL foreign key.
+Keep the same Windows user, SQL instance and database. The encrypted registry is under %LOCALAPPDATA%\Venuora and uses ASP.NET Core Data Protection (default Windows key ring under %LOCALAPPDATA%\ASP.NET\DataProtection). Keep both private. Back up the database, registry, keys and uploaded photos together. Do not copy your secrets into the submission. A new machine does not inherit ownership from the database alone. Do not reseed or reuse hall IDs. The file and SQL updates do not share a distributed transaction. This is a local single-host demo, not a live marketplace.
+Offline authorization tests: dotnet run --project Checks
+New machine
+Install .NET 10 SDK and SQL Server. Create EventHallBookingDB in SSMS, then run Database/01_schema.sql and Database/02_seed.sql only for a fresh database. Set ConnectionStrings:DefaultConnection and Smtp:Host, Smtp:Port, Smtp:Username, Smtp:Password, Smtp:From, Otp:DemoMode=false in local .NET user secrets. Use SETUP-50.cmd once. See SETUP-EXAMPLES.txt for configuration examples.
+Only use seeded demo accounts locally. Use a real test inbox you control for OTP and booking notifications. Never submit secrets.
+
+12 functional modules within the six proposal areas
+Abdullah Imran - 1 Authentication/OTP and recovery, 2 Profile, 3 Favourites
+Qasim Hamid - 4 Rent and capacity search, 5 Details and availability, 6 Hall management
+Abubakar - 7 Menus, 8 Extra services, 9 Pricing and PDF invoices
+Hashir - 10 Booking lifecycle, 11 Administration and analytics, 12 Manual payments
+
+Demonstration checklist
+[ ] Register and sign in with separate email codes. Update name and phone. Test photo, password change and recovery.
+[ ] Search Lahore / 100 guests / 100000 PKR without a date. Check Aabshar Banquet if original demo data is present. Test a specific date and slot.
+[ ] Save a hall, refresh Favourites and remove it. Verify the Maps address link. Favourites and profile photos are local to the browser, origin and customer ID. Clearing site data removes them.
+[ ] Select a future slot, menu and extras. Verify the estimate against the saved booking. A second active booking for the same hall/date/slot should fail.
+[ ] Sign in as admin in a separate browser. Review pending requests. Approve one, reject another. Record a partial payment, try overpayment and check the six-month charts.
+[ ] Download an approved invoice from the booking details. Check totals, outstanding balance and payment history. A different customer must not access this invoice.
+[ ] Cancel a separate unpaid future reservation. Check emails for each event. SMTP failures do not reverse database changes. No delivery queue or automatic retries.
+[ ] Verify eight tables in SSMS. No online payments or real venue integration. All listings are for demonstration. Owner self-service extends modules 1, 6, 10 and 11.
