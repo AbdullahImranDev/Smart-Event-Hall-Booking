@@ -1,0 +1,6 @@
+@model BookingDetails
+@{ViewData["Title"]="Booking details";}
+<div class="container section"><a class="text-link" asp-action="Index">← My bookings</a><h1>Reservation details</h1><partial name="_BookingDetails" model="Model" />
+@if((Model.Booking.Status=="Pending"||Model.Booking.Status=="Approved") && Model.Booking.Paid==0 && Model.Booking.Date>=DateTime.Today)
+{<form asp-action="Cancel" asp-route-id="@Model.Booking.Id" method="post" class="spaced" data-confirm="Cancel this reservation?"><button class="btn btn-danger" type="submit">Cancel reservation</button></form>}
+</div>

@@ -1,0 +1,31 @@
+@model HallDetails
+@using System.Globalization
+@{ViewData["Title"]="Plan your event";
+    string Field(string key) => Context.Request.HasFormContentType ? Context.Request.Form[key].ToString() : Context.Request.Query[key].ToString();
+    int count = int.TryParse(Field("guests"), out var requested) && requested > 0 ? requested : Math.Min(100,Model.Hall.Capacity);
+}
+<section class="page-banner"><div class="container"><div class="eyebrow">YOUR CELEBRATION</div><h1>Plan your event</h1><p>@Model.Hall.Name · @Model.Hall.City</p></div></section>
+<div class="container section">
+@if(ViewBag.Error is string error){<div class="notice negative">@error</div>}
+@if(Model.Menus.Count==0){<div class="empty">No active menus are available. <a asp-controller="Halls" asp-action="Details" asp-route-id="@Model.Hall.Id">Return to venue</a></div>}
+else{
+<form class="detail-grid" asp-action="Create" asp-route-id="@Model.Hall.Id" method="post" id="booking-form" data-rent="@Model.Hall.Price.ToString(CultureInfo.InvariantCulture)">
+<div class="stack">
+    <section class="panel"><h2>01. Event details</h2><div class="form-grid">
+        <label>Event type<input name="eventType" value="@Field("eventType")" placeholder="Wedding, Walima, birthday..." required maxlength="50" /></label>
+        <label>Date<input name="date" value="@Field("date")" type="date" required min="@DateTime.Today.ToString("yyyy-MM-dd")" /></label>
+        <label>Time slot<select required name="slot"><option value="">Select a slot</option>@foreach(var choice in new[]{"Morning","Afternoon","Evening"}){<option selected="@(Field("slot")==choice)">@choice</option>}</select></label>
+        <label>Guests<input id="guests" name="guests" type="number" value="@count" min="1" max="@Model.Hall.Capacity" required /></label>
+    </div></section>
+    <section class="panel"><h2>02. Choose a menu</h2><label>Menu<select id="menu" name="menuId" required>@foreach(var m in Model.Menus){<option selected="@(Field("menuId")==m.Id.ToString())" value="@m.Id" data-price="@m.Price.ToString(CultureInfo.InvariantCulture)">@m.Name — Rs. @m.Price.ToString("N0") per guest</option>}</select></label></section>
+    <section class="panel"><h2>03. Additional services</h2>
+        @foreach(var e in Model.Extras){<div class="extra-row"><div><strong>@e.Name</strong><p>Rs. @e.Price.ToString("N0") per unit</p></div><label>Quantity<input class="extra-quantity" data-price="@e.Price.ToString(CultureInfo.InvariantCulture)" name="quantities[@e.Id]" type="number" min="0" max="1000" value="@(int.TryParse(Field($"quantities[{e.Id}]"),out var qty) ? qty : 0)" required /></label></div>}
+    </section>
+</div>
+<aside class="panel sticky summary"><div class="eyebrow muted">LIVE ESTIMATE</div><h2>Cost summary</h2>
+    <dl><dt>Hall rent</dt><dd id="rent-cost"></dd><dt>Menu</dt><dd id="menu-cost"></dd><dt>Extras</dt><dd id="extras-cost"></dd><dt class="total">Estimated total</dt><dd class="total" id="total-cost"></dd><dt>Advance (30%)</dt><dd id="advance-cost"></dd><dt>Remaining balance</dt><dd id="balance-cost"></dd></dl>
+    <p class="small">Final prices are checked by the server. Your request remains pending until an administrator reviews it.</p>
+    <button class="btn btn-gold full" type="submit">Submit booking request →</button>
+</aside>
+</form>}
+</div>

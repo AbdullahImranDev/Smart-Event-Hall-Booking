@@ -1,0 +1,8 @@
+@model List<BookingSummary>
+@{ViewData["Title"]="My bookings";}
+<section class="page-banner"><div class="container"><div class="eyebrow">CUSTOMER DASHBOARD</div><h1>Welcome, @(User.Identity?.Name).</h1><p>Keep track of your celebrations and payments.</p></div></section>
+<div class="container section">
+<div class="stats-grid"><div class="stat"><small>Total bookings</small><strong>@Model.Count</strong></div><div class="stat"><small>Pending requests</small><strong>@Model.Count(b=>b.Status=="Pending")</strong></div><div class="stat"><small>Confirmed bookings</small><strong>@Model.Count(b=>b.Status=="Approved")</strong></div><div class="stat"><small>Paid to date</small><strong>Rs. @Model.Sum(b=>b.Paid).ToString("N0")</strong></div></div>
+<div class="section-head"><h2>My reservations</h2><a class="btn btn-gold" asp-controller="Halls" asp-action="Index">Find a venue →</a></div>
+<partial name="_BookingTable" model="Model" />
+</div>
