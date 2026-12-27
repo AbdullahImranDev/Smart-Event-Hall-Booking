@@ -1,0 +1,14 @@
+@model Hall
+<article class="venue-card">
+    @if(User.IsInRole("Customer")){<button class="save-hall" type="button" data-save="@Model.Id" aria-label="Favourite @Model.Name" aria-pressed="false">♡</button>}
+    <a asp-controller="Halls" asp-action="Details" asp-route-id="@Model.Id" asp-route-guests="@(Context.Request.Query["guests"].ToString())" asp-route-date="@(Context.Request.Query["date"].ToString())" asp-route-slot="@(Context.Request.Query["slot"].ToString())" class="venue-image">
+        <img src="@(string.IsNullOrWhiteSpace(Model.ImagePath) ? "/images/halls/royal-palm-banquet.jpg" : Model.ImagePath)" alt="Illustrative photo of @Model.Name" loading="lazy" onerror="this.onerror=null;this.src='/images/halls/royal-palm-banquet.jpg';" />
+        <span class="image-label">@Model.City</span>
+    </a>
+    <div class="venue-copy">
+        <div class="venue-meta">Up to @Model.Capacity.ToString("N0") guests</div>
+        <h3>@Model.Name</h3>
+        <p>@Model.Address</p>
+        <div class="card-bottom"><div><small>Hall rent</small><strong>Rs. @Model.Price.ToString("N0")</strong></div><a class="text-link" asp-controller="Halls" asp-action="Details" asp-route-id="@Model.Id" asp-route-guests="@(Context.Request.Query["guests"].ToString())" asp-route-date="@(Context.Request.Query["date"].ToString())" asp-route-slot="@(Context.Request.Query["slot"].ToString())">View venue →</a></div>
+    </div>
+</article>

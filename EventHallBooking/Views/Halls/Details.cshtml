@@ -1,0 +1,15 @@
+@model HallDetails
+@{ViewData["Title"]=Model.Hall.Name;var h=Model.Hall;}
+<div class="container section">
+<a class="text-link" asp-action="Index">← All venues</a>
+<div class="detail-grid">
+    <div><img class="detail-photo" src="@(string.IsNullOrWhiteSpace(h.ImagePath)?"/images/halls/royal-palm-banquet.jpg":h.ImagePath)" alt="Illustrative venue photograph" onerror="this.onerror=null;this.src='/images/halls/royal-palm-banquet.jpg'" />
+        <div class="eyebrow muted">@h.City · @h.Capacity.ToString("N0") guests</div><h1>@h.Name</h1><p>@h.Address · <a class="text-link" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&amp;query=@Uri.EscapeDataString(h.Address+", "+h.City+", Pakistan")">Search area on Google Maps ↗</a></p><small>Sample venue. The map shows an address search, not a verified location.</small><p>@h.Description</p>
+        <h2>Dining choices</h2><div class="mini-grid">@foreach(var menu in Model.Menus){<div class="panel"><span class="pill">@menu.Type</span><h3>@menu.Name</h3><p>@menu.Description</p><strong>Rs. @menu.Price.ToString("N0") / guest</strong></div>}</div>
+        <h2>Additional services</h2><div class="mini-grid">@foreach(var extra in Model.Extras){<div class="panel"><h3>@extra.Name</h3><strong>Rs. @extra.Price.ToString("N0")</strong></div>}</div>
+    </div>
+    <aside class="panel sticky"><div class="eyebrow muted">HALL RENTAL</div><h2>Rs. @h.Price.ToString("N0")</h2><p>Capacity: @h.Capacity guests</p><p>Menu and extras are calculated separately. Default advance: 30%.</p>
+        @if(Model.Menus.Count==0){<p>No active menus. Booking unavailable.</p>}else{<a class="btn btn-gold full" asp-controller="Bookings" asp-action="Create" asp-route-id="@h.Id" asp-route-guests="@(Context.Request.Query["guests"].ToString())" asp-route-date="@(Context.Request.Query["date"].ToString())" asp-route-slot="@(Context.Request.Query["slot"].ToString())">Plan your event →</a>}
+        <p class="small muted-text">Booking requests are reviewed by the hall owner or administrator.</p>
+    </aside>
+</div></div>

@@ -1,0 +1,21 @@
+@model HallSearch
+@{ViewData["Title"]="Explore venues";}
+<section class="page-banner"><div class="container"><div class="eyebrow">VENUE COLLECTION</div><h1>Find your perfect setting.</h1><p>Discover halls that fit your celebration.</p></div></section>
+<div class="container section">
+<form class="filter-panel" method="get" asp-action="Index">
+    <label>City, area or hall<input name="location" value="@Model.Location" placeholder="Lahore, Islamabad..." /></label>
+    <label>Guests<input name="guests" type="number" min="0" value="@(Model.Guests==0 ? "" : Model.Guests.ToString())" placeholder="Any capacity" /></label>
+    <label>Max hall rent (PKR)<input name="budget" step="0.01" type="number" min="0" value="@Model.Budget" /></label>
+    <label>Event date<input name="date" min="@DateTime.Today.ToString("yyyy-MM-dd")" type="date" value="@(Model.Date?.ToString("yyyy-MM-dd"))" /></label>
+    <label>Time slot (needs date)<select name="slot"><option value="">Any</option>@foreach(var s in new[]{"Morning","Afternoon","Evening"}) {<option selected="@(Model.Slot==s)" value="@s">@s</option>}</select></label>
+    <button class="btn btn-gold">Search →</button>
+</form>
+<p class="muted-text">Only hall rent counts toward your budget. Choose food and extras when booking. <a class="text-link" asp-action="Index">Clear filters</a></p>
+@if(ViewData["FilterError"] is string error){
+    <div class="negative notice" role="alert">@error</div>
+}else{
+<p><strong>@Model.Halls.Count venues found</strong></p>
+<div class="venue-grid">@foreach(var h in Model.Halls) {<partial name="_HallCard" model="h" />}</div>
+@if(Model.Halls.Count==0){<div class="empty"><h2>No matching venues</h2>@if(ViewData["Closest"] is string hint){<p>@hint</p><a class="text-link" asp-action="Index" asp-route-location="@Model.Location" asp-route-guests="@Model.Guests" asp-route-date="@(Model.Date?.ToString("yyyy-MM-dd"))" asp-route-slot="@Model.Slot">Remove budget only →</a>}else{<p>Try another date, guest count or location.</p>}</div>}
+}
+</div>
