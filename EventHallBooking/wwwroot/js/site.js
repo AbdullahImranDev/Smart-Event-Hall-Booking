@@ -64,3 +64,35 @@ document.addEventListener('DOMContentLoaded',()=>{
    document.querySelectorAll('.venue-card,.steps article,.auth-form,.stat,.panel').forEach(el=>observer.observe(el));
  }
 })();
+
+// Every password has its own control. Keep the original input and autocomplete settings.
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('input[type="password"]').forEach((input, index) => {
+        const label = input.closest('label');
+        if (!label) return;
+        const name = label.textContent.trim();
+        const group = document.createElement('div');
+        group.className = 'password-group';
+        label.before(group);
+        const field = document.createElement('div');
+        field.className = 'password-field';
+        group.append(label, field);
+        if (!input.id) input.id = 'venue-password-' + index;
+        label.htmlFor = input.id;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.setAttribute('aria-controls', input.id);
+        field.append(input, button);
+
+        function reveal(visible) {
+            input.type = visible ? 'text' : 'password';
+            button.textContent = visible ? 'Hide' : 'Show';
+            button.setAttribute('aria-label', button.textContent + ' ' + name.toLowerCase());
+        }
+        reveal(false);
+        button.addEventListener('click', () => reveal(input.type === 'password'));
+        input.form?.addEventListener('submit', () => reveal(false));
+        input.form?.addEventListener('reset', () => reveal(false));
+        window.addEventListener('pagehide', () => reveal(false));
+    });
+});

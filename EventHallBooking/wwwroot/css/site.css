@@ -90,3 +90,15 @@ progress{display:block;max-width:100%;height:10px;accent-color:#997020}
 @media print{.navbar,footer,.no-print,.notice{display:none!important}.bill,.bill .panel{padding:0;width:100%;border:0;box-shadow:none}body{background:#fff}tr{break-inside:avoid}}
 @media(min-width:761px) and (max-width:1040px){
 .navbar{padding-inline:12px}.navbar .navlinks{gap:10px;font-size:13px}.navbar .btn{padding-inline:12px}.navbar .brand{font-size:16px}.navbar .brand small{font-size:8px}}
+
+.password-group { min-width:0; display:grid; gap:7px; }
+.password-field { position:relative; min-width:0; }
+.password-field input { padding-right:76px; }
+.password-field input::-ms-reveal { display:none; }
+.password-field button {
+    position:absolute; right:3px; top:3px; bottom:3px; width:64px;
+    border:0; border-left:1px solid #e7dcc8; border-radius:0 4px 4px 0;
+    background:#faf7f1; color:#624614; font-size:13px; font-weight:700; cursor:pointer;
+}
+.password-field button:hover { background:#f3e6cb; }
+.password-field button:focus-visible { outline:2px solid #805e22; outline-offset:-2px; }
