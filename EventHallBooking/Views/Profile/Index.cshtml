@@ -1,0 +1,19 @@
+@model CustomerInfo
+@{ViewData["Title"]="My profile";}
+<div class="container section">
+<div class="section-head"><h1>My profile</h1><a class="text-link" asp-action="Wishlist">Favourite halls →</a></div>
+<div class="detail-grid">
+<section class="panel"><h2>Contact details</h2>
+<div class="portrait"><img id="avatar" alt="Profile" hidden /><label>Profile photo · this browser only<input id="portrait-file" type="file" accept="image/jpeg,image/png" /></label><button id="remove-photo" type="button" class="text-link" hidden>Remove photo</button></div>
+<form method="post" asp-action="Update" class="stack">
+<label>Full name<input name="name" value="@Model.Name" required minlength="2" maxlength="100"/></label>
+<label>Verified email<input readonly value="@Model.Email"/></label>
+<label>Phone<input name="phone" value="@Model.Phone" required minlength="10" maxlength="20" type="tel"/></label>
+<button class="btn btn-gold">Save changes</button></form></section>
+<section class="panel"><h2>Change password</h2>
+<form method="post" asp-action="Password" class="stack">
+<label>Current password<input type="password" name="current" autocomplete="current-password" required/></label>
+<label>New password<input type="password" name="next" autocomplete="new-password" required minlength="8" maxlength="128"/></label>
+<label>Confirm password<input type="password" name="confirm" autocomplete="new-password" required minlength="8" maxlength="128"/></label>
+<button class="btn btn-outline-dark">Update password</button></form></section>
+</div></div>

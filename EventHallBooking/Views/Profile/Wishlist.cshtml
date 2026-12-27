@@ -1,0 +1,5 @@
+@model List<Hall>
+@{ViewData["Title"]="Favourite halls";}
+<div class="container section"><div class="section-head"><div><h1>Favourite halls</h1><p>Saved in this browser for your account.</p></div><a asp-controller="Halls" asp-action="Index" class="btn btn-gold">Explore venues</a></div>
+<p id="no-saved">Tap the heart on a venue to save it here.</p>
+<div class="venue-grid" id="saved-grid" hidden>@foreach(var h in Model){<partial name="_HallCard" model="h"/>}</div></div>
