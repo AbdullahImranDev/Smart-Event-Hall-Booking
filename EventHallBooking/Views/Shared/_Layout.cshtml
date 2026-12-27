@@ -1,50 +1,40 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - EventHallBooking</title>
-    <script type="importmap"></script>
+    <title>@ViewData["Title"] · Venuora</title>
+    <link rel="icon" type="image/x-icon" href="~/favicon.ico" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/EventHallBooking.styles.css" asp-append-version="true" />
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">EventHallBooking</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
-
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - EventHallBooking - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-        </div>
-    </footer>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
-    @await RenderSectionAsync("Scripts", required: false)
+<body data-customer="@(User.IsInRole("Customer") ? User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value : "")">
+<header class="navbar">
+    <a class="brand" asp-controller="Home" asp-action="Index"><span class="brand-mark">V</span><span>VENU<b>ORA</b><small>EVENT HALL BOOKING</small></span></a>
+    <button class="mobile-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+    <nav class="navlinks">
+        <a asp-controller="Home" asp-action="Index">Home</a>
+        <a asp-controller="Halls" asp-action="Index">Explore venues</a>
+        @if (User.IsInRole("Admin")) { <a asp-controller="Admin" asp-action="Index">Admin dashboard</a> }
+        else if (User.IsInRole("Owner")) { <a asp-controller="Owner" asp-action="Index">Owner dashboard</a> }
+        else if (User.IsInRole("Customer")) { <a asp-controller="Bookings" asp-action="Index">My bookings</a><a asp-controller="Profile" asp-action="Wishlist">Favourites</a><a asp-controller="Profile" asp-action="Index">Profile</a> }
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <span class="nav-user">@User.Identity.Name</span>
+            <form asp-controller="Account" asp-action="Logout" method="post"><button class="btn btn-outline" type="submit">Sign out</button></form>
+        }
+        else { <a asp-controller="Owner" asp-action="Login">Hall owners</a><a asp-controller="Account" asp-action="Login">Sign in</a><a class="btn btn-gold" asp-controller="Account" asp-action="Register">Get started</a> }
+    </nav>
+</header>
+@if (TempData["Success"] is string success) { <div class="notice positive" role="status">@success</div> }
+@if (TempData["Error"] is string error) { <div class="notice negative" role="alert">@error</div> }
+<main>@RenderBody()</main>
+<footer>
+    <div class="footer-inner"><div><a class="brand" asp-controller="Home" asp-action="Index"><span class="brand-mark">V</span><span>VENU<b>ORA</b></span></a><p>Find the perfect place for life's most memorable occasions.</p></div><div><h4>Explore</h4><a asp-controller="Halls" asp-action="Index">Browse venues</a><a asp-controller="Owner" asp-action="Login">Owner portal</a><a asp-controller="Account" asp-action="Register">Create account</a></div><div><h4>Project</h4><p>CSC-103 · UET Lahore<br />Smart Event Hall Booking System</p><a asp-controller="Account" asp-action="Login" asp-route-admin="true">Admin access</a></div></div>
+    <div class="footer-bottom">© @DateTime.Now.Year Venuora · University demonstration project · Includes sample venues and images</div>
+</footer>
+<script src="~/js/profile.js" asp-append-version="true"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

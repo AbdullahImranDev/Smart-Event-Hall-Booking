@@ -1,8 +1,69 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
-}
-
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+@model List<Hall>
+@{ ViewData["Title"] = "Find your perfect venue"; }
+<section class="hero royal-stage">
+    <div class="hero-inner">
+        <div class="eyebrow"><span></span> WEDDINGS · CELEBRATIONS · EVENTS</div>
+        <h1>Every occasion.<br /><em>Extraordinary.</em></h1>
+        <p>Find a hall in Pakistan, compare menus and see your estimated cost before you book.</p>
+        <a class="btn btn-gold" asp-controller="Halls" asp-action="Index">Explore all venues <span>→</span></a>
+    </div>
+    @if (Model.Count > 0)
+    {
+        <div class="showcase" aria-label="Featured venues">
+            <div class="orbit">
+                @for (int i = 0; i < Model.Count; i++)
+                {
+                    var h = Model[i];
+                    var photo = string.IsNullOrWhiteSpace(h.ImagePath) ? "/images/halls/royal-palm-banquet.jpg" : h.ImagePath;
+                    <a class="arch" data-side="@(i==0?"front":"back")" asp-controller="Halls" asp-action="Details" asp-route-id="@h.Id">
+                        <img src="@photo" alt="" onerror="this.onerror=null;this.src='/images/halls/royal-palm-banquet.jpg'" />
+                        <span><small>@h.City · @h.Capacity guests</small>@h.Name</span>
+                    </a>
+                }
+            </div>
+            @if(Model.Count > 1)
+            {
+                <div class="orbit-controls">
+                    <button type="button" aria-label="Previous venue">←</button>
+                    <span class="position-label">1 / @Model.Count</span>
+                    <button type="button" aria-label="Next venue">→</button>
+                </div>
+            }
+        </div>
+    }
+</section>
+<div class="container search-wrap">
+    <form class="search-panel" asp-controller="Halls" asp-action="Index" method="get">
+        <label>Where?<input name="location" placeholder="City or address" /></label>
+        <label>Event date<input type="date" name="date" min="@DateTime.Today.ToString("yyyy-MM-dd")" /></label>
+        <label>Guests<input type="number" name="guests" min="0" placeholder="e.g. 300" /></label>
+        <label>Max hall rent (PKR)<input type="number" name="budget" min="0" placeholder="Any budget" /></label>
+        <button type="submit" class="btn btn-gold">Search halls →</button>
+    </form>
+    <nav class="city-links" aria-label="Browse featured cities">
+        <strong>Browse by city</strong>
+        @foreach(var city in Model.Select(h => h.City).Distinct().OrderBy(x => x))
+        {
+            <a asp-controller="Halls" asp-action="Index" asp-route-location="@city">@city</a>
+        }
+    </nav>
 </div>
+<section class="container section">
+    <div class="section-head"><div><div class="eyebrow muted">THE COLLECTION</div><h2>Spaces worth celebrating</h2><p>Find a venue that suits your guest list, location and budget.</p></div><a class="btn btn-outline-dark" asp-controller="Halls" asp-action="Index">View all venues →</a></div>
+    <div class="venue-grid">@foreach(var hall in Model) { <partial name="_HallCard" model="hall" /> }</div>
+</section>
+<section class="steps-section">
+    <div class="container section"><div class="section-head"><div><div class="eyebrow muted">HOW IT WORKS</div><h2>Plan your day, beautifully.</h2></div></div>
+        <div class="steps"><article><span>01</span><h3>Find your venue</h3><p>Search by city, capacity and estimated budget.</p></article><article><span>02</span><h3>Make it yours</h3><p>Choose your menu, extras, date and time slot.</p></article><article><span>03</span><h3>Request your booking</h3><p>See an itemized estimate and track approval online.</p></article></div>
+    </div>
+</section>
+
+<section class="container planning">
+ <div><div class="eyebrow muted">BOOKING GUIDE</div><h2>Before you book</h2></div>
+ <div>
+ <details open><summary>What does the listed rent include?</summary><p>The card shows hall rent only. For your full estimate, add the menu price per guest and any extras you choose.</p></details>
+ <details><summary>How much is the advance?</summary><p>The initial estimate uses 30% of the total. The administrator can adjust this when reviewing your request. Check your booking details for the approved amount.</p></details>
+ <details><summary>When is my booking confirmed?</summary><p>A pending request holds the slot. Check My bookings after signing in to see whether the administrator approved your request.</p></details>
+ <details><summary>Can I cancel a booking?</summary><p>You can cancel a pending or approved booking from My bookings if the event date has not passed and no payment has been recorded.</p></details>
+ </div>
+</section>
